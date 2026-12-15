@@ -366,13 +366,20 @@ function initWhiteboard() {
                 }
             });
 
-        // upload image button
+        // add image button: drag&drop, file upload or an image url
         $("#addImgToCanvasBtn")
             .off("click")
             .click(function () {
                 if (ReadOnlyService.readOnlyActive) return;
-                showBasicAlert(`Please drag the image into the browser.<br>
-                Or upload here: <input type="file" id="manualFileUpload" name="myfile" />`);
+                showBasicAlert(
+                    `Please drag the image into the browser.<br>
+                    Or upload here: <input type="file" id="manualFileUpload" name="myfile" /><br>
+                    Or use an image URL: <input type="text" id="manualImageUrl" placeholder="https://example.com/image.png" style="width: 60%" />`,
+                    {
+                        okBtnText: "Add image URL",
+                        onOkClick: addImageFromUrlInput,
+                    },
+                );
                 document.getElementById("manualFileUpload").addEventListener(
                     "change",
                     function (e) {
@@ -383,7 +390,27 @@ function initWhiteboard() {
                     },
                     false,
                 );
+                $("#manualImageUrl").on("keydown", function (e) {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        $(".basicalert .okbtn").click();
+                    }
+                });
             });
+
+        function addImageFromUrlInput() {
+            var url = ($("#manualImageUrl").val() || "").trim();
+            $(".basicalert").remove();
+            if (ReadOnlyService.readOnlyActive || !url) return;
+            // the same check the drop handler uses, so a broken link fails early
+            isValidImageUrl(url, function (isImage) {
+                if (isImage) {
+                    whiteboard.addImgToCanvasByUrl(url);
+                } else {
+                    showBasicAlert("The entered URL is not a reachable image!");
+                }
+            });
+        }
 
         // save image as imgae
         $("#saveAsImageBtn")

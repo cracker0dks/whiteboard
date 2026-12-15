@@ -424,6 +424,40 @@ test("image upload stores an addImgBG item drawn to the canvas", async ({ page }
     expect(img.d.length).toBe(5);
 });
 
+test("image url dialog stores an addImgBG item", async ({ page }) => {
+    const wid = boardId("imgurl");
+    await openBoard(page, wid);
+
+    // a data url is a valid image url without needing a network fixture
+    const dataUrl =
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+    await page.click("#addImgToCanvasBtn");
+    await page.fill("#manualImageUrl", dataUrl);
+    await page.click(".basicalert .okbtn");
+
+    const dropBtn = page.locator(".addToCanvasBtn");
+    await expect(dropBtn).toBeVisible();
+    await dropBtn.click();
+
+    const board = await waitForBoard(page, wid, (b) => b.some((i) => i.t === "addImgBG"));
+    const img = board.find((i) => i.t === "addImgBG");
+    expect(img.draw).toBe("1");
+    expect(img.url).toBe(dataUrl);
+    expect(img.d.length).toBe(5);
+});
+
+test("image url dialog rejects an unreachable image", async ({ page }) => {
+    const wid = boardId("imgbadurl");
+    await openBoard(page, wid);
+    await page.click("#addImgToCanvasBtn");
+    await page.fill("#manualImageUrl", "https://example.com/not-an-image.txt");
+    await page.click(".basicalert .okbtn");
+
+    // no image div is created, the user gets told why
+    await expect(page.locator(".addToCanvasBtn")).toHaveCount(0);
+    await expect(page.locator(".basicalert")).toContainText("not a reachable image");
+});
+
 test("trash button clears the board", async ({ page }) => {
     const wid = boardId("clear");
     await openBoard(page, wid);

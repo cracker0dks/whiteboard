@@ -12,7 +12,7 @@ This is a lightweight NodeJS collaborative Whiteboard/Sketchboard which can easi
 
 - Shows remote user cursors while drawing
 - Undo / Redo function for each user
-- Drag+Drop / Copy+Paste Images or PDFs from PC and Browsers
+- Drag+Drop / Copy+Paste Images or PDFs from PC and Browsers, or add an image by URL
 - Resize, Move, Rotate & Draw Images to Canvas or Background
 - Write text and sticky notes
 - Save Whiteboard to Image and JSON

@@ -1,4 +1,4 @@
-FROM node:24 AS base
+FROM node:26 AS base
 
 # Create app directory
 RUN mkdir -p /opt/app
@@ -12,13 +12,14 @@ RUN npm install
 COPY src ./src
 COPY assets ./assets
 COPY config ./config
+COPY scripts ./scripts
 RUN npm run build
 
 #####################
 # Final image
 #####################
 
-FROM node:24-alpine
+FROM node:26-alpine
 ENV NODE_ENV=production
 
 LABEL maintainer="cracker0dks"

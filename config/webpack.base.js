@@ -1,5 +1,4 @@
 import webpack from "webpack";
-import { CleanWebpackPlugin } from "clean-webpack-plugin";
 import CopyPlugin from "copy-webpack-plugin";
 import HtmlWebpackPlugin from "html-webpack-plugin";
 import path from "path";
@@ -15,6 +14,7 @@ const config = {
     output: {
         path: path.join(__dirname, "..", "dist"),
         filename: "[name]-[fullhash].js",
+        clean: true,
     },
     resolve: {
         extensions: [".js", ".json"],
@@ -44,7 +44,6 @@ const config = {
         ],
     },
     plugins: [
-        new CleanWebpackPlugin(),
         new webpack.ProvidePlugin({
             $: "jquery",
             jQuery: "jquery",

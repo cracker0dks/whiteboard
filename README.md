@@ -160,6 +160,8 @@ Refresh the site and You will notice an extra save button in the top panel. Set 
 
 Note: For the most owncloud/nextcloud setups you have to set the WebDav-Server URL to: https://YourDomain.tl/remote.php/webdav/
 
+Note: Users supply the WebDAV server URL themselves, so the server only accepts http(s) hosts that resolve to a public address. Loopback, private, CGNAT, link-local (cloud metadata), multicast and IPv4-mapped addresses are refused with 403. A WebDAV server in your LAN or in the same docker network has no public hostname and therefore cannot be reached through this feature.
+
 Done!
 
 ### And many more (performance, etc.)

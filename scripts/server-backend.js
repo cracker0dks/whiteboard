@@ -5,7 +5,7 @@ import ReadOnlyBackendService from "./services/ReadOnlyBackendService.js";
 import WBInfoBackendService from "./services/WhiteboardInfoBackendService.js";
 const WhiteboardInfoBackendService = new WBInfoBackendService();
 
-import { getSafeFilePath } from "./utils.js";
+import { getSafeFilePath, createPublicWebdavAgents } from "./utils.js";
 
 import fs from "fs-extra";
 import express from "express";
@@ -334,16 +334,29 @@ export default function startBackendServer(port) {
         });
     }
 
-    function saveImageToWebdav(imagepath, filename, webdavaccess, callback) {
+    async function saveImageToWebdav(imagepath, filename, webdavaccess, callback) {
         if (webdavaccess) {
             const webdavserver = webdavaccess["webdavserver"] || "";
             const webdavpath = webdavaccess["webdavpath"] || "/";
             const webdavusername = webdavaccess["webdavusername"] || "";
             const webdavpassword = webdavaccess["webdavpassword"] || "";
 
+            // The webdav target is supplied by the uploader: refuse anything that is
+            //not a public http(s) host, so the server cannot be used for SSRF.
+            let agents;
+            try {
+                agents = await createPublicWebdavAgents(webdavserver);
+            } catch (e) {
+                console.log("Rejected webdav target!", e.message);
+                callback("403");
+                return;
+            }
+
             const client = createClient(webdavserver, {
                 username: webdavusername,
                 password: webdavpassword,
+                httpAgent: agents.httpAgent,
+                httpsAgent: agents.httpsAgent,
             });
             let finished = false;
             const finish = (err) => {
